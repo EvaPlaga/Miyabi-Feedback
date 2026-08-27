@@ -237,21 +237,18 @@
         screenshot_path = path;
       }
 
-      const { data: row, error: insertErr } = await supabase
-        .from("feedback")
-        .insert({
-          title, description,
-          reporter_email: email || null,
-          user_type_guess: selectedType,
-          screenshot_path,
-          page_url: window.location.href,
-          user_agent: navigator.userAgent,
-        })
-        .select("id")
-        .single();
+           const { data: newId, error: insertErr } = await supabase.rpc("submit_feedback", {
+        p_title: title,
+        p_description: description,
+        p_reporter_email: email || null,
+        p_user_type_guess: selectedType,
+        p_screenshot_path: screenshot_path,
+        p_page_url: window.location.href,
+        p_user_agent: navigator.userAgent,
+      });
       if (insertErr) throw insertErr;
 
-      supabase.functions.invoke("classify-feedback", { body: { id: row.id } }).catch((e) => {
+      supabase.functions.invoke("classify-feedback", { body: { id: newId } }).catch((e) => {
         console.warn("[feedback-page] classification call failed (feedback was still saved):", e);
       });
 
