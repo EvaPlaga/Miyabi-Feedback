@@ -259,7 +259,8 @@
       $("success-view").style.display = "block";
     } catch (err) {
       console.error("[feedback-page]", err);
-      showError("Something went wrong sending your report. Please try again.");
+     // showError("Something went wrong sending your report. Please try again.");
+      showError("Error: " + (err.message || JSON.stringify(err)));
       btn.disabled = false;
       btn.textContent = "Send report";
     }
