@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Miyabi — Feedback</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #04060c; --panel-2: #0B1120; --border: rgba(94,234,255,.18); --cyan: #5EEAFF;
+    --text: #F2F5FA; --text-dim: #7C8AA3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    background-image:
+      linear-gradient(rgba(94,234,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(94,234,255,.04) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+  .fw-serif { font-family: 'Playfair Display', Georgia, serif; }
+
+  .fw-panel {
+    width: 100%; max-width: 440px; background: #060911; border: 1px solid var(--border);
+    border-radius: 14px; padding: 30px 26px 26px; position: relative;
+  }
+  .fw-corner { position: absolute; width: 16px; height: 16px; border: 1.5px solid var(--cyan); opacity: .8; }
+  .fw-corner.tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+  .fw-corner.tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+
+  .fw-wordmark { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 24px; }
+  .fw-wordmark .fw-rule { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(94,234,255,.5)); }
+  .fw-wordmark .fw-rule.right { background: linear-gradient(90deg, rgba(94,234,255,.5), transparent); }
+  .fw-wordmark .fw-diamond { color: var(--cyan); font-size: 10px; }
+  .fw-wordmark .fw-title { font-size: 13px; font-weight: 600; letter-spacing: .35em; text-transform: uppercase; white-space: nowrap; }
+
+  .fw-panel h1.fw-serif { margin: 0 0 4px; font-size: 22px; text-align: center; font-weight: 600; }
+  .fw-panel .fw-sub { margin: 0 0 22px; color: var(--text-dim); font-size: 12.5px; text-align: center; }
+
+  .fw-field { margin-bottom: 15px; }
+  .fw-field label { display: block; font-size: 10.5px; font-weight: 600; color: #7C8AA3; margin-bottom: 7px; text-transform: uppercase; letter-spacing: .12em; }
+  .fw-field input[type=text], .fw-field input[type=email], .fw-field textarea {
+    width: 100%; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-size: 14px; color: var(--text); font-family: inherit;
+  }
+  .fw-field input::placeholder, .fw-field textarea::placeholder { color: #4E5872; }
+  .fw-field textarea { min-height: 100px; resize: vertical; }
+  .fw-field input:focus, .fw-field textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(94,234,255,.15); }
+
+  .fw-type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .fw-type-opt {
+    border: 1px dashed rgba(94,234,255,.3); border-radius: 8px; padding: 10px 6px; text-align: center;
+    font-size: 11.5px; cursor: pointer; user-select: none; background: var(--panel-2); color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .fw-type-opt.fw-selected { border: 1px solid var(--cyan); background: rgba(94,234,255,.08); color: var(--text); font-weight: 600; box-shadow: 0 0 12px rgba(94,234,255,.15); }
+
+  .fw-drop { border: 1px dashed rgba(94,234,255,.3); border-radius: 8px; padding: 18px; text-align: center; font-size: 12px; color: var(--text-dim); cursor: pointer; background: var(--panel-2); }
+  .fw-drop.fw-drag { border-color: var(--cyan); background: rgba(94,234,255,.06); }
+  .fw-preview { margin-top: 8px; max-width: 100%; max-height: 160px; border-radius: 8px; display: none; border: 1px solid rgba(94,234,255,.2); }
+  .fw-preview.fw-show { display: block; }
+  .fw-remove-shot { font-size: 11.5px; color: #FF8A8A; background: none; border: none; cursor: pointer; padding: 6px 0; display: none; }
+  .fw-remove-shot.fw-show { display: inline-block; }
+
+  .fw-submit {
+    width: 100%; border: none; cursor: pointer; font-family: inherit; margin-top: 6px;
+    background: linear-gradient(100deg, #C7F3FA, #4FC7E8); color: #04060c; font-weight: 700;
+    font-size: 13px; text-transform: uppercase; letter-spacing: .08em; padding: 14px 22px;
+    clip-path: polygon(3% 0, 100% 0, 97% 100%, 0% 100%);
+  }
+  .fw-submit[disabled] { opacity: .5; cursor: not-allowed; }
+
+  .fw-error { color: #FF8A8A; font-size: 12px; margin-top: 10px; display: none; text-align: center; }
+  .fw-error.fw-show { display: block; }
+
+  .fw-success { text-align: center; padding: 30px 4px 8px; }
+  .fw-success .fw-ring {
+    width: 60px; height: 60px; border-radius: 999px; margin: 0 auto 16px;
+    border: 1.5px solid var(--cyan); box-shadow: 0 0 20px rgba(94,234,255,.4);
+    display: flex; align-items: center; justify-content: center; color: var(--cyan);
+  }
+  .fw-success .fw-ring svg { width: 26px; height: 26px; }
+  .fw-success h2.fw-serif { margin: 0 0 6px; font-size: 21px; }
+  .fw-success p { margin: 0 0 22px; color: var(--text-dim); font-size: 13px; }
+  .fw-again {
+    background: none; border: 1px solid var(--border); color: var(--text-dim); border-radius: 8px;
+    padding: 10px 18px; font-size: 12px; cursor: pointer; font-family: inherit;
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+</style>
+</head>
+<body>
+
+<div class="fw-panel">
+  <div class="fw-corner tl"></div>
+  <div class="fw-corner tr"></div>
+
+  <div class="fw-wordmark">
+    <span class="fw-rule"></span><span class="fw-diamond">&#9670;</span><span class="fw-title">Miyabi</span><span class="fw-diamond">&#9670;</span><span class="fw-rule right"></span>
+  </div>
+
+  <div id="form-view">
+    <h1 class="fw-serif">Report from the field</h1>
+    <p class="fw-sub">Bugs, blockers, ideas, anything off — your trial run helps shape the system.</p>
+
+    <div class="fw-field">
+      <label>Type (best guess, optional)</label>
+      <div class="fw-type-grid">
+        <div class="fw-type-opt" data-type="bug">Bug</div>
+        <div class="fw-type-opt" data-type="error">Blocker</div>
+        <div class="fw-type-opt" data-type="idea">Idea</div>
+        <div class="fw-type-opt" data-type="ui">UI</div>
+        <div class="fw-type-opt" data-type="other">Other</div>
+      </div>
+    </div>
+
+    <div class="fw-field">
+      <label for="fw-title">Title</label>
+      <input type="text" id="fw-title" maxlength="120" placeholder="Short summary" />
+    </div>
+
+    <div class="fw-field">
+      <label for="fw-desc">Description</label>
+      <textarea id="fw-desc" placeholder="What happened? What did you expect instead?"></textarea>
+    </div>
+
+    <div class="fw-field">
+      <label for="fw-email">Email (optional, in case we follow up)</label>
+      <input type="email" id="fw-email" placeholder="you@example.com" />
+    </div>
+
+    <div class="fw-field">
+      <label>Screenshot (optional)</label>
+      <div class="fw-drop" id="fw-drop">Tap to choose a file, or drag one here</div>
+      <input type="file" id="fw-file" accept="image/*" style="display:none" />
+      <img class="fw-preview" id="fw-preview" />
+      <button type="button" class="fw-remove-shot" id="fw-remove-shot">Remove screenshot</button>
+    </div>
+
+    <div class="fw-error" id="fw-error"></div>
+
+    <button type="button" class="fw-submit" id="fw-submit">Send report</button>
+  </div>
+
+  <div id="success-view" style="display:none">
+    <div class="fw-success">
+      <div class="fw-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <h2 class="fw-serif">Logged.</h2>
+      <p>Thanks — your report is in the system.</p>
+      <button class="fw-again" id="fw-again">Send another</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  // ============================================================
+  // CONFIG — fill these in before deploying
+  // ============================================================
+  const SUPABASE_URL = "https://fllefmbwxktpnctyyxst.supabase.com";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsbGVmbWJ3eGt0cG5jdHl5eHN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3ODUxMDYsImV4cCI6MjEwMzM2MTEwNn0.Ychs71NGdprElqOpsmc2gEKkGFqE4nhVqsTvLpmcyBc";
+  // ============================================================
+
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const BUCKET = "feedback-screenshots";
+  const $ = (id) => document.getElementById(id);
+
+  let selectedType = null;
+  let screenshotFile = null;
+
+  document.querySelectorAll(".fw-type-opt").forEach((el) => {
+    el.addEventListener("click", () => {
+      const isSame = el.classList.contains("fw-selected");
+      document.querySelectorAll(".fw-type-opt").forEach((o) => o.classList.remove("fw-selected"));
+      if (!isSame) { el.classList.add("fw-selected"); selectedType = el.dataset.type; }
+      else { selectedType = null; }
+    });
+  });
+
+  const dropZone = $("fw-drop");
+  const fileInput = $("fw-file");
+  dropZone.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
+  ["dragenter", "dragover"].forEach((evt) =>
+    dropZone.addEventListener(evt, (e) => { e.preventDefault(); dropZone.classList.add("fw-drag"); })
+  );
+  ["dragleave", "drop"].forEach((evt) =>
+    dropZone.addEventListener(evt, (e) => { e.preventDefault(); dropZone.classList.remove("fw-drag"); })
+  );
+  dropZone.addEventListener("drop", (e) => handleFile(e.dataTransfer.files[0]));
+
+  function handleFile(file) {
+    if (!file || !file.type.startsWith("image/")) return;
+    if (file.size > 5 * 1024 * 1024) { showError("Screenshot must be under 5MB."); return; }
+    hideError();
+    screenshotFile = file;
+    const reader = new FileReader();
+    reader.onload = () => {
+      $("fw-preview").src = reader.result;
+      $("fw-preview").classList.add("fw-show");
+      $("fw-remove-shot").classList.add("fw-show");
+    };
+    reader.readAsDataURL(file);
+  }
+  $("fw-remove-shot").addEventListener("click", () => {
+    screenshotFile = null;
+    fileInput.value = "";
+    $("fw-preview").classList.remove("fw-show");
+    $("fw-remove-shot").classList.remove("fw-show");
+  });
+
+  function showError(msg) { $("fw-error").textContent = msg; $("fw-error").classList.add("fw-show"); }
+  function hideError() { $("fw-error").classList.remove("fw-show"); }
+
+  $("fw-submit").addEventListener("click", async () => {
+    hideError();
+    const title = $("fw-title").value.trim();
+    const description = $("fw-desc").value.trim();
+    const email = $("fw-email").value.trim();
+    if (!title) return showError("Please add a short title.");
+    if (!description) return showError("Please describe what happened.");
+
+    const btn = $("fw-submit");
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+
+    try {
+      let screenshot_path = null;
+      if (screenshotFile) {
+        const ext = (screenshotFile.name.split(".").pop() || "png").toLowerCase();
+        const path = `${crypto.randomUUID()}.${ext}`;
+        const { error: uploadErr } = await supabase.storage.from(BUCKET).upload(path, screenshotFile, { contentType: screenshotFile.type });
+        if (uploadErr) throw uploadErr;
+        screenshot_path = path;
+      }
+
+      const { data: row, error: insertErr } = await supabase
+        .from("feedback")
+        .insert({
+          title, description,
+          reporter_email: email || null,
+          user_type_guess: selectedType,
+          screenshot_path,
+          page_url: window.location.href,
+          user_agent: navigator.userAgent,
+        })
+        .select("id")
+        .single();
+      if (insertErr) throw insertErr;
+
+      supabase.functions.invoke("classify-feedback", { body: { id: row.id } }).catch((e) => {
+        console.warn("[feedback-page] classification call failed (feedback was still saved):", e);
+      });
+
+      $("form-view").style.display = "none";
+      $("success-view").style.display = "block";
+    } catch (err) {
+      console.error("[feedback-page]", err);
+      showError("Something went wrong sending your report. Please try again.");
+      btn.disabled = false;
+      btn.textContent = "Send report";
+    }
+  });
+
+  $("fw-again").addEventListener("click", () => {
+    selectedType = null;
+    screenshotFile = null;
+    document.querySelectorAll(".fw-type-opt").forEach((el) => el.classList.remove("fw-selected"));
+    $("fw-title").value = "";
+    $("fw-desc").value = "";
+    $("fw-email").value = "";
+    $("fw-file").value = "";
+    $("fw-preview").classList.remove("fw-show");
+    $("fw-remove-shot").classList.remove("fw-show");
+    $("fw-submit").disabled = false;
+    $("fw-submit").textContent = "Send report";
+    $("success-view").style.display = "none";
+    $("form-view").style.display = "block";
+  });
+</script>
+</body>
+</html>
