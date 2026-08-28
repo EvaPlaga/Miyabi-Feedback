@@ -248,7 +248,7 @@
       });
       if (insertErr) throw insertErr;
 
-      supabase.functions.invoke("classify-feedback", { body: { id: newId } }).catch((e) => {
+      supabase.functions.invoke("super-function", { body: { id: newId } }).catch((e) => {
         console.warn("[feedback-page] classification call failed (feedback was still saved):", e);
       });
 
