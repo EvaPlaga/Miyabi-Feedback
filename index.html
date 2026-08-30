@@ -170,6 +170,25 @@
 
   let selectedType = null;
   let screenshotFile = null;
+  let prefilledScreenshotPath = null;
+
+  const params = new URLSearchParams(window.location.search);
+  const incomingPage = params.get("page");
+  const incomingScreenshot = params.get("screenshot");
+
+  if (incomingScreenshot) {
+    prefilledScreenshotPath = incomingScreenshot;
+    const { data } = supabase.storage.from(BUCKET).getPublicUrl(incomingScreenshot);
+    $("fw-preview").src = data.publicUrl;
+    $("fw-preview").classList.add("fw-show");
+    $("fw-remove-shot").classList.add("fw-show");
+    $("fw-drop").style.display = "none";
+    const note = document.createElement("div");
+    note.id = "fw-auto-note";
+    note.style.cssText = "font-size:11.5px;color:#5EEAFF;margin-top:8px;";
+    note.textContent = "Attached automatically from the app.";
+    $("fw-drop").insertAdjacentElement("afterend", note);
+  }
 
   document.querySelectorAll(".fw-type-opt").forEach((el) => {
     el.addEventListener("click", () => {
@@ -205,11 +224,15 @@
     };
     reader.readAsDataURL(file);
   }
-  $("fw-remove-shot").addEventListener("click", () => {
+ $("fw-remove-shot").addEventListener("click", () => {
     screenshotFile = null;
+    prefilledScreenshotPath = null;
     fileInput.value = "";
     $("fw-preview").classList.remove("fw-show");
     $("fw-remove-shot").classList.remove("fw-show");
+    $("fw-drop").style.display = "";
+    const note = document.getElementById("fw-auto-note");
+    if (note) note.remove();
   });
 
   function showError(msg) { $("fw-error").textContent = msg; $("fw-error").classList.add("fw-show"); }
@@ -228,8 +251,8 @@
     btn.textContent = "Sending…";
 
     try {
-      let screenshot_path = null;
-      if (screenshotFile) {
+      let screenshot_path = prefilledScreenshotPath;
+      if (!screenshot_path && screenshotFile) {
         const ext = (screenshotFile.name.split(".").pop() || "png").toLowerCase();
         const path = `${crypto.randomUUID()}.${ext}`;
         const { error: uploadErr } = await supabase.storage.from(BUCKET).upload(path, screenshotFile, { contentType: screenshotFile.type });
@@ -243,7 +266,7 @@
         p_reporter_email: email || null,
         p_user_type_guess: selectedType,
         p_screenshot_path: screenshot_path,
-        p_page_url: window.location.href,
+        p_page_url: incomingPage || window.location.href,
         p_user_agent: navigator.userAgent,
       });
       if (insertErr) throw insertErr;
