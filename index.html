@@ -285,7 +285,7 @@
         p_user_type_guess: selectedType,
         p_screenshot_path: screenshot_path,
         p_page_url: incomingPage || window.location.href,
-        p_user_agent: navigator.userAgent,
+        p_user_agent: await getDeviceInfo(),
       });
       if (insertErr) throw insertErr;
 
